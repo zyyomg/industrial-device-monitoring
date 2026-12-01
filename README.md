@@ -1,17 +1,17 @@
 # 工业设备状态监控看板 (Industrial Device Monitoring Dashboard)
 
 ##  项目简介
-基于 MQTT + InfluxDB + Grafana 的工业设备实时监控系统。模拟产线 3 台核心设备（电机、泵、风机），通过 MQTT 协议上报温度、振动、电流数据，使用 InfluxDB 存储时序数据，用 Grafana 搭建实时监控看板，并设置阈值告警。
+基于 MQTT + InfluxDB + Grafana 的工业设备实时监控系统。模拟产线 3 台核心设备（电机、泵、风机），通过 MQTT 协议上报温度、振动、电流数据，使用 InfluxDB 存储时序数据，用 Grafana 搭建实时监控看板并设置阈值告警，另做了一个浏览器端的三维场景做设备状态映射。
 
 ##  技术栈
 - **开发语言**: Python 3.10+
 - **消息协议**: MQTT (Mosquitto Broker)
 - **数据库**: InfluxDB 2.x (时序数据库)
-- **可视化**: Grafana
+- **可视化**: Grafana 看板 + 浏览器端三维场景
 - **操作系统**: Ubuntu 22.04 LTS
 
 ##  系统架构
-`设备模拟(Python)` → `MQTT Broker(Mosquitto)` → `订阅入库(Python)` → `InfluxDB` → `Grafana看板`
+`设备模拟(Python)` → `MQTT Broker(Mosquitto)` → `订阅入库(Python)` → `InfluxDB` → `Grafana看板` / `浏览器三维场景`
 
 ##  快速开始
 1. 安装并配置 Mosquitto / InfluxDB / Grafana
@@ -23,6 +23,16 @@
 ##  告警配置
 - 规则：温度超过 80°C 持续 1 分钟触发告警。
 - 验证：支持告警状态 `Firing` -> `Normal` 的完整闭环恢复。
+
+##  三维场景与状态映射
+
+除 Grafana 看板外，另做了一个浏览器端的三维场景（本地 `localhost:5173`）：三台设备以三维模型呈现，模型颜色随实时状态变化——正常为绿，超阈值转为红，刷新频率与 MQTT 上报的 5s 一致。
+
+| 正常状态（三台全绿） | 告警状态（左台电机超温转红） |
+|---|---|
+| ![三维场景-正常](Screenshot_3d_normal.png) | ![三维场景-告警](Screenshot_3d_alert.png) |
+
+两者分工不同：Grafana 看板回答"数值是多少"，三维场景回答"哪台设备、现在什么状态"。现场人员扫一眼就知道该去看哪一台，不必逐行比对曲线。
 
 ##  告警规则回测
 
@@ -84,3 +94,6 @@ python backtest.py
 ![Grafana 告警与对比分析](Screenshot_alerts1.png)
 ![Grafana 告警与对比分析](Screenshot_alerts2.png)
 ![Grafana 告警与对比分析](Screenshot_alerts_recover.png)
+
+### 4.三维场景与状态映射
+见上文「[三维场景与状态映射](#三维场景与状态映射)」，含正常态与告警态两张对比图。
